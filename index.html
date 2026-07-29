@@ -2,13 +2,14 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Vocal Téléphone Adapté - PWA</title>
     <meta name="theme-color" content="#0d1117">
     <meta name="description" content="Application vocale et accessible d'aide au choix d'un téléphone adapté pour les personnes déficientes visuelles.">
 
-    <!-- Manifest PWA embarqué -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Vocal Téléphone Adapté","short_name":"VocalTel","start_url":".","display":"standalone","background_color":"#0d1117","theme_color":"#facc15","description":"Guide vocal et accessible pour choisir un téléphone adapté aux déficients visuels.","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3059/3059502.png","sizes":"512x512","type":"image/png"}]}'>
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3059/3059502.png">
 
     <!-- Police haute lisibilité -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +30,9 @@
         }
 
         /* Thème Haute Visibilité / Contraste maximal */
-        body {
+        html, body {
+            height: 100%;
+            overflow: hidden; /* Empêche le défilement global de la page */
             font-family: 'Atkinson Hyperlegible', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
@@ -44,22 +47,28 @@
             outline: 4px solid var(--focus-ring) !important;
             outline-offset: 4px !important;
         }
+        
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
 
         header {
             background-color: #161b22;
             border-bottom: 4px solid var(--text-yellow);
-            padding: 20px;
+            padding: 15px 20px;
             text-align: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            flex-shrink: 0; /* Ne pas rétrécir le header */
         }
 
         h1 {
             font-family: 'Lexend', sans-serif;
             color: var(--text-yellow);
-            font-size: 2.2rem;
-            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            margin: 0 0 5px 0;
         }
 
         .header-controls {
@@ -67,21 +76,21 @@
             justify-content: center;
             gap: 15px;
             flex-wrap: wrap;
-            margin-top: 15px;
+            margin-top: 10px;
         }
 
         .btn-control {
             background-color: #21262d;
             color: #ffffff;
             border: 2px solid var(--accent-blue);
-            padding: 10px 18px;
-            font-size: 1.1rem;
+            padding: 8px 15px;
+            font-size: 1rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .btn-control:hover, .btn-control:focus {
@@ -95,10 +104,28 @@
             border-color: var(--text-yellow);
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 25px 20px 80px 20px;
+        main {
+            flex-grow: 1;
+            overflow-y: auto; /* Autoriser le défilement UNIQUEMENT dans la zone de contenu principal */
+            padding: 20px;
+            scroll-behavior: smooth; /* Défilement fluide pour l'accessibilité */
+        }
+        
+        /* Personnalisation de la barre de défilement pour qu'elle soit très visible */
+        main::-webkit-scrollbar {
+            width: 16px;
+        }
+        main::-webkit-scrollbar-track {
+            background: #161b22;
+            border-left: 2px solid var(--border-color);
+        }
+        main::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 8px;
+            border: 3px solid #161b22;
+        }
+        main::-webkit-scrollbar-thumb:hover {
+            background: var(--text-yellow);
         }
 
         /* Barre d'installation PWA */
@@ -131,8 +158,8 @@
             background-color: #1e293b;
             border: 3px solid var(--text-yellow);
             border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 35px;
+            padding: 25px;
+            margin-bottom: 30px;
             text-align: center;
         }
 
@@ -140,12 +167,12 @@
             font-family: 'Lexend', sans-serif;
             color: var(--text-yellow);
             margin-top: 0;
-            font-size: 1.8rem;
+            font-size: 1.6rem;
         }
 
         .wizard-options {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
             margin-top: 20px;
         }
@@ -154,19 +181,20 @@
             background-color: #0d1117;
             color: #ffffff;
             border: 2px solid var(--accent-blue);
-            padding: 20px;
+            padding: 15px;
             border-radius: 12px;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
             text-align: left;
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .wizard-btn i {
-            font-size: 1.8rem;
+            font-size: 1.5rem;
             color: var(--text-yellow);
         }
 
@@ -175,12 +203,21 @@
             background-color: #161b22;
         }
 
-        /* Onglets de navigation */
+        /* Onglets de navigation - Fixés en haut du contenu pour un accès facile */
+        .nav-tabs-container {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            padding: 10px 0;
+            z-index: 10;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
         .nav-tabs {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 30px;
             justify-content: center;
         }
 
@@ -188,13 +225,14 @@
             background-color: #161b22;
             color: #ffffff;
             border: 2px solid var(--border-color);
-            padding: 15px 22px;
-            font-size: 1.2rem;
+            padding: 12px 15px;
+            font-size: 1.1rem;
             font-weight: bold;
             border-radius: 10px;
             cursor: pointer;
-            flex: 1 1 200px;
+            flex: 1 1 180px;
             text-align: center;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .tab-btn.active {
@@ -206,6 +244,13 @@
         /* Cartes téléphones */
         .category-section {
             display: none;
+            /* Animation douce pour l'apparition des sections */
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .category-section.active {
@@ -214,29 +259,32 @@
 
         .phone-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
         }
 
         .phone-card {
             background-color: #161b22;
             border: 3px solid var(--border-color);
             border-radius: 16px;
-            padding: 25px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: border-color 0.3s, box-shadow 0.3s;
         }
 
         .phone-card.recommended {
             border-color: var(--text-yellow);
-            box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+            /* Met la carte recommandée bien en évidence */
+            transform: scale(1.02);
         }
 
         .phone-card h3 {
             font-family: 'Lexend', sans-serif;
             color: var(--text-yellow);
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             margin-top: 0;
             display: flex;
             justify-content: space-between;
@@ -245,21 +293,21 @@
 
         .phone-card ul {
             padding-left: 20px;
-            margin: 15px 0 25px 0;
+            margin: 10px 0 20px 0;
         }
 
         .phone-card li {
-            margin-bottom: 12px;
-            font-size: 1.15rem;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
         }
 
         .btn-speak {
             background-color: #21262d;
             color: var(--accent-blue);
             border: 2px solid var(--accent-blue);
-            padding: 12px 18px;
+            padding: 10px 15px;
             border-radius: 8px;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: bold;
             cursor: pointer;
             width: 100%;
@@ -267,6 +315,8 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+            transition: background-color 0.2s, color 0.2s;
+            margin-top: auto; /* Pousse le bouton vers le bas */
         }
 
         .btn-speak:hover, .btn-speak:focus {
@@ -280,14 +330,14 @@
             border: 4px solid var(--text-yellow);
             border-radius: 16px;
             text-align: center;
-            padding: 35px 20px;
-            margin-top: 50px;
+            padding: 25px 20px;
+            margin-top: 40px;
         }
 
         .contact-box h2 {
             font-family: 'Lexend', sans-serif;
             color: var(--text-yellow);
-            font-size: 2rem;
+            font-size: 1.8rem;
             margin-top: 0;
         }
 
@@ -295,218 +345,267 @@
             display: inline-block;
             background-color: var(--accent-green);
             color: #000000;
-            font-size: 2.2rem;
+            font-size: 2rem;
             font-weight: bold;
-            padding: 15px 30px;
+            padding: 12px 25px;
             border-radius: 12px;
             text-decoration: none;
-            margin-top: 20px;
+            margin-top: 15px;
             border: 3px solid #ffffff;
+            transition: background-color 0.2s;
         }
 
         .phone-link:hover, .phone-link:focus {
             background-color: #ffffff;
-            color: #000000;
+        }
+        
+        /* Bouton retour en haut (très utile pour l'accessibilité si on scroll) */
+        #back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--text-yellow);
+            color: #000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        #back-to-top:focus {
+            outline: 4px solid var(--accent-blue) !important;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .btn-control { font-size: 0.9rem; padding: 6px 10px; }
+            .wizard-card h2 { font-size: 1.4rem; }
+            .tab-btn { flex: 1 1 100%; } /* Empile les onglets sur petit écran */
+            .phone-link { font-size: 1.5rem; }
         }
     </style>
 </head>
 <body>
 
-<header role="banner">
-    <h1><i class="fa-solid fa-phone-volume" aria-hidden="true"></i> Vocal Téléphone Adapté</h1>
-    <p style="margin:0; color:#38bdf8; font-weight:bold;">Assistant Vocal & Guide d'Aide au Choix</p>
+<div id="app-container">
+    <header role="banner">
+        <h1><i class="fa-solid fa-phone-volume" aria-hidden="true"></i> Vocal Téléphone Adapté</h1>
+        <p style="margin:0; color:var(--accent-blue); font-weight:bold; font-size: 1rem;">Assistant Vocal & Guide d'Aide au Choix</p>
 
-    <div class="header-controls">
-        <button id="toggle-speech-btn" class="btn-control active" onclick="toggleSpeech()" aria-pressed="true">
-            <i class="fa-solid fa-volume-high" id="speech-icon"></i>
-            <span id="speech-status-text">Lecture Vocale Activée</span>
-        </button>
-        <button class="btn-control" onclick="readFullPageSummary()">
-            <i class="fa-solid fa-circle-play"></i> Écouter le Résumé
-        </button>
-    </div>
-</header>
-
-<main class="container" role="main">
-
-    <!-- Banner d'installation PWA -->
-    <div id="pwa-install-banner" role="region" aria-label="Installation de l'application">
-        <span><i class="fa-solid fa-download"></i> Installez cette application sur votre écran d'accueil pour un accès rapide sans Internet.</span>
-        <button id="pwa-install-btn">Installer l'application</button>
-    </div>
-
-    <!-- Assistant Vocal Interactif de recommandation -->
-    <section class="wizard-card" aria-label="Assistant de choix guidé">
-        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Assistant Vocal : Quel téléphone est fait pour vous ?</h2>
-        <p id="wizard-question" style="font-size:1.3rem;">Répondez à cette question : Quel type de clavier ou commande préférez-vous ?</p>
-
-        <div class="wizard-options" id="wizard-buttons">
-            <button class="wizard-btn" onclick="wizardChoice('clavier')" onfocus="speakText('Option 1 : Je veux de vraies touches physiques en relief.')">
-                <i class="fa-solid fa-keyboard"></i>
-                <span>Touches physiques en relief</span>
+        <div class="header-controls">
+            <button id="toggle-speech-btn" class="btn-control active" onclick="toggleSpeech()" aria-pressed="true">
+                <i class="fa-solid fa-volume-high" id="speech-icon"></i>
+                <span id="speech-status-text">Lecture Vocale Activée</span>
             </button>
-            <button class="wizard-btn" onclick="wizardChoice('vocal')" onfocus="speakText('Option 2 : Je veux contrôler mon téléphone principalement à la voix.')">
-                <i class="fa-solid fa-microphone"></i>
-                <span>Contrôle 100% vocal</span>
-            </button>
-            <button class="wizard-btn" onclick="wizardChoice('smartphone')" onfocus="speakText('Option 3 : J\'ai déjà un iPhone ou Android et je veux un lecteur d\'écran.')">
-                <i class="fa-solid fa-mobile-screen"></i>
-                <span>Lecteur d'écran (iPhone/Android)</span>
+            <button class="btn-control" onclick="readFullPageSummary()">
+                <i class="fa-solid fa-circle-play"></i> Résumé
             </button>
         </div>
-    </section>
+    </header>
 
-    <!-- Navigation Onglets -->
-    <nav aria-label="Catégories principales">
-        <div class="nav-tabs" role="tablist">
-            <button class="tab-btn active" id="tab-clavier" role="tab" aria-selected="true" onclick="selectTab('clavier')" onfocus="speakText('Catégorie Clavier physique')">
-                <i class="fa-solid fa-keyboard"></i> Clavier Physique
-            </button>
-            <button class="tab-btn" id="tab-tactile" role="tab" aria-selected="false" onclick="selectTab('tactile')" onfocus="speakText('Catégorie Tactile et Vocal')">
-                <i class="fa-solid fa-microphone"></i> Tactile & Vocal
-            </button>
-            <button class="tab-btn" id="tab-classique" role="tab" aria-selected="false" onclick="selectTab('classique')" onfocus="speakText('Catégorie Smartphones classiques')">
-                <i class="fa-solid fa-mobile-screen-button"></i> VoiceOver / TalkBack
-            </button>
-        </div>
-    </nav>
-
-    <!-- CATÉGORIE 1 : CLAVIER PHYSIQUE -->
-    <section id="sec-clavier" class="category-section active" role="tabpanel" aria-labelledby="tab-clavier">
-        <h2 style="color:var(--text-yellow); font-size:1.8rem; border-bottom:2px solid var(--accent-blue); padding-bottom:10px;">
-            Téléphones à touches physiques en relief
-        </h2>
-
-        <div class="phone-grid">
-            <article class="phone-card" id="card-minivision">
-                <h3>MiniVision 2+ <i class="fa-solid fa-star" style="color:var(--text-yellow);" title="Modèle populaire"></i></h3>
-                <ul>
-                    <li>Grandes touches physiques bien séparées et contrastées.</li>
-                    <li>Vocalisation intégrée de tous les menus et SMS.</li>
-                    <li>Commandes vocales faciles et bouton SOS d'urgence au dos.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('MiniVision 2+', 'Téléphone à grandes touches physiques en relief. Entièrement vocalisé avec dictée vocale et bouton d\'urgence SOS.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche MiniVision
-                </button>
-            </article>
-
-            <article class="phone-card" id="card-blindshell">
-                <h3>BlindShell Classic 2</h3>
-                <ul>
-                    <li>Ergonomie étudiée pour les aveugles et malvoyants.</li>
-                    <li>Haut-parleur très puissant et vocalisation excellente.</li>
-                    <li>Catalogue d'applications : WhatsApp, Radio, Lecteur de livres.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('BlindShell Classic 2', 'Téléphone à clavier physique très ergonomique. Inclus WhatsApp, radios et lecteur de livres audio.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche BlindShell
-                </button>
-            </article>
-
-            <article class="phone-card" id="card-geemarc">
-                <h3>Geemarc L8700</h3>
-                <ul>
-                    <li>Format clapet : ouvrir pour décrocher, fermer pour raccrocher.</li>
-                    <li>Touches géantes et numéro d'urgence SOS.</li>
-                    <li>Menus très simples conçus pour la grande simplicité.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('Geemarc L8700', 'Téléphone à clapet avec de très grosses touches. Très facile à utiliser : il suffit d\'ouvrir le clapet pour répondre.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche Geemarc
-                </button>
-            </article>
-        </div>
-    </section>
-
-    <!-- CATÉGORIE 2 : TACTILE / VOCAL -->
-    <section id="sec-tactile" class="category-section" role="tabpanel" aria-labelledby="tab-tactile">
-        <h2 style="color:var(--text-yellow); font-size:1.8rem; border-bottom:2px solid var(--accent-blue); padding-bottom:10px;">
-            Téléphones tactiles simplifiés & 100% vocaux
-        </h2>
-
-        <div class="phone-grid">
-            <article class="phone-card" id="card-smartvision">
-                <h3>Kapsys SmartVision 3</h3>
-                <ul>
-                    <li>Combine un écran tactile ET un vrai clavier physique.</li>
-                    <li>Smartphone Android complet réadapté pour déficience visuelle.</li>
-                    <li>Aides visuelles : détecteur de billets, de couleurs, OCR.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('SmartVision 3', 'Smartphone hybride combinant écran tactile et clavier physique. Idéal pour avoir à la fois la voix et les touches.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche SmartVision
-                </button>
-            </article>
-
-            <article class="phone-card" id="card-voxione">
-                <h3>VoxiOne 2</h3>
-                <ul>
-                    <li>Interface tactile simplifiée à fort contraste.</li>
-                    <li>Contrôlable à la voix ou avec seulement 3 boutons.</li>
-                    <li>Appareil multimédia, loupe électronique et machine à lire.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('VoxiOne 2', 'Solution tout en un. Téléphone tactile simplifié, contrôlable à la voix avec fonction loupe et lecture de documents.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche VoxiOne
-                </button>
-            </article>
-
-            <article class="phone-card" id="card-olga">
-                <h3>Olga</h3>
-                <ul>
-                    <li>Téléphone 100% vocal muni d'un seul bouton d'activation.</li>
-                    <li>Il suffit de parler à l'appareil pour appeler ou envoyer un message.</li>
-                    <li>Incapable de fausse manipulation.</li>
-                </ul>
-                <button class="btn-speak" onclick="speakPhoneDetails('Olga', 'Téléphone totalement vocal avec un bouton unique. Vous lui parlez directement pour toutes les commandes.')">
-                    <i class="fa-solid fa-volume-high"></i> Écouter la fiche Olga
-                </button>
-            </article>
-        </div>
-    </section>
-
-    <!-- CATÉGORIE 3 : LECTEURS D'ÉCRAN -->
-    <section id="sec-classique" class="category-section" role="tabpanel" aria-labelledby="tab-classique">
-        <h2 style="color:var(--text-yellow); font-size:1.8rem; border-bottom:2px solid var(--accent-blue); padding-bottom:10px;">
-            Smartphones classiques avec Lecteurs d'Écran
-        </h2>
-
-        <div style="background-color:#161b22; border:2px solid var(--accent-blue); border-radius:12px; padding:25px; margin-bottom:20px;">
-            <h3 style="color:var(--text-yellow); margin-top:0;"><i class="fa-brands fa-apple"></i> iPhone (Apple) - VoiceOver</h3>
-            <p>VoiceOver est un lecteur d'écran préinstallé sur tous les iPhone. Il décrit oralement tout ce qui apparaît à l'écran lorsque vous touchez la vitre avec vos doigts.</p>
-            <button class="btn-speak" onclick="speakText('VoiceOver sur iPhone vous permet d\'utiliser un écran tactile sans le regarder grâce à des gestes simples et une synthèse vocale de haute qualité.')">
-                <i class="fa-solid fa-volume-high"></i> Écouter les infos VoiceOver
-            </button>
+    <!-- La zone de contenu principal qui défile -->
+    <main id="main-content" role="main" tabindex="-1">
+        
+        <!-- Banner d'installation PWA -->
+        <div id="pwa-install-banner" role="region" aria-label="Installation de l'application">
+            <span><i class="fa-solid fa-download"></i> Installez l'application sur votre appareil.</span>
+            <button id="pwa-install-btn">Installer</button>
         </div>
 
-        <div style="background-color:#161b22; border:2px solid var(--accent-green); border-radius:12px; padding:25px;">
-            <h3 style="color:var(--accent-green); margin-top:0;"><i class="fa-brands fa-android"></i> Android (Google) - TalkBack</h3>
-            <p>TalkBack est le lecteur d'écran officiel intégré aux smartphones Android (Samsung, Google, Xiaomi). Il énonce à haute voix les éléments survolés ou sélectionnés.</p>
-            <button class="btn-speak" onclick="speakText('TalkBack est intégré gratuitement sur les téléphones Android pour vocaliser intégralement l\'utilisation de l\'écran tactile.')">
-                <i class="fa-solid fa-volume-high"></i> Écouter les infos TalkBack
-            </button>
+        <!-- Assistant Vocal Interactif -->
+        <section class="wizard-card" aria-label="Assistant de choix guidé">
+            <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Quel téléphone pour vous ?</h2>
+            <p id="wizard-question" style="font-size:1.2rem;">Quel type de commande préférez-vous ?</p>
+
+            <div class="wizard-options" id="wizard-buttons">
+                <button class="wizard-btn" onclick="wizardChoice('clavier')" onfocus="speakText('Option 1 : Touches physiques en relief.')">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>Touches physiques</span>
+                </button>
+                <button class="wizard-btn" onclick="wizardChoice('vocal')" onfocus="speakText('Option 2 : Contrôle 100% vocal.')">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>Contrôle 100% vocal</span>
+                </button>
+                <button class="wizard-btn" onclick="wizardChoice('smartphone')" onfocus="speakText('Option 3 : Lecteur d\'écran iPhone ou Android.')">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    <span>Lecteur d'écran</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Navigation Onglets FIXÉE DANS LE CONTENU -->
+        <div class="nav-tabs-container">
+            <nav aria-label="Catégories principales">
+                <div class="nav-tabs" role="tablist">
+                    <button class="tab-btn active" id="tab-clavier" role="tab" aria-selected="true" onclick="selectTab('clavier')" onfocus="speakText('Catégorie Clavier physique')">
+                        <i class="fa-solid fa-keyboard"></i> Clavier Physique
+                    </button>
+                    <button class="tab-btn" id="tab-tactile" role="tab" aria-selected="false" onclick="selectTab('tactile')" onfocus="speakText('Catégorie Tactile et Vocal')">
+                        <i class="fa-solid fa-microphone"></i> Tactile & Vocal
+                    </button>
+                    <button class="tab-btn" id="tab-classique" role="tab" aria-selected="false" onclick="selectTab('classique')" onfocus="speakText('Catégorie Smartphones classiques')">
+                        <i class="fa-solid fa-mobile-screen-button"></i> VoiceOver/TalkBack
+                    </button>
+                </div>
+            </nav>
         </div>
-    </section>
 
-    <!-- BLOC CONTACT ET PRISE DE RDV -->
-    <div class="contact-box" role="region" aria-label="Prendre rendez-vous">
-        <h2>Besoin de tester un téléphone en vrai ?</h2>
-        <p style="font-size:1.3rem;">Prenez rendez-vous au Comité pour une démonstration gratuite et un essai personnalisé.</p>
-        <a href="tel:0299792979" class="phone-link" onfocus="speakText('Bouton d\'appel direct au Comité : 02 99 79 29 79')">
-            <i class="fa-solid fa-phone"></i> 02 99 79 29 79
-        </a>
-    </div>
+        <!-- CATÉGORIE 1 : CLAVIER PHYSIQUE -->
+        <section id="sec-clavier" class="category-section active" role="tabpanel" aria-labelledby="tab-clavier" tabindex="-1">
+            <h2 style="color:var(--text-yellow); font-size:1.6rem; border-bottom:2px solid var(--accent-blue); padding-bottom:8px;">
+                Touches physiques en relief
+            </h2>
 
-</main>
+            <div class="phone-grid">
+                <article class="phone-card" id="card-minivision">
+                    <h3>MiniVision 2+ <i class="fa-solid fa-star" style="color:var(--text-yellow);" title="Modèle populaire"></i></h3>
+                    <ul>
+                        <li>Grandes touches séparées et contrastées.</li>
+                        <li>Vocalisation des menus et SMS.</li>
+                        <li>Commandes vocales faciles et SOS au dos.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('MiniVision 2+', 'Téléphone à grandes touches physiques en relief. Entièrement vocalisé avec dictée vocale et bouton d\'urgence SOS.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+
+                <article class="phone-card" id="card-blindshell">
+                    <h3>BlindShell Classic 2</h3>
+                    <ul>
+                        <li>Ergonomie pour aveugles et malvoyants.</li>
+                        <li>Haut-parleur très puissant.</li>
+                        <li>WhatsApp, Radio, Lecteur de livres.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('BlindShell Classic 2', 'Téléphone à clavier physique très ergonomique. Inclus WhatsApp, radios et lecteur de livres audio.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+
+                <article class="phone-card" id="card-geemarc">
+                    <h3>Geemarc L8700</h3>
+                    <ul>
+                        <li>Clapet : ouvrir pour décrocher, fermer pour raccrocher.</li>
+                        <li>Touches géantes et numéro SOS.</li>
+                        <li>Menus très simples.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('Geemarc L8700', 'Téléphone à clapet avec de très grosses touches. Très facile à utiliser : il suffit d\'ouvrir le clapet pour répondre.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+            </div>
+        </section>
+
+        <!-- CATÉGORIE 2 : TACTILE / VOCAL -->
+        <section id="sec-tactile" class="category-section" role="tabpanel" aria-labelledby="tab-tactile" tabindex="-1">
+            <h2 style="color:var(--text-yellow); font-size:1.6rem; border-bottom:2px solid var(--accent-blue); padding-bottom:8px;">
+                Tactiles simplifiés & 100% vocaux
+            </h2>
+
+            <div class="phone-grid">
+                <article class="phone-card" id="card-smartvision">
+                    <h3>Kapsys SmartVision 3</h3>
+                    <ul>
+                        <li>Écran tactile ET vrai clavier physique.</li>
+                        <li>Smartphone complet réadapté.</li>
+                        <li>Détecteur de billets, de couleurs, OCR.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('SmartVision 3', 'Smartphone hybride combinant écran tactile et clavier physique. Idéal pour avoir à la fois la voix et les touches.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+
+                <article class="phone-card" id="card-voxione">
+                    <h3>VoxiOne 2</h3>
+                    <ul>
+                        <li>Interface tactile simplifiée contrastée.</li>
+                        <li>Contrôlable à la voix ou avec 3 boutons.</li>
+                        <li>Multimédia, loupe électronique, machine à lire.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('VoxiOne 2', 'Solution tout en un. Téléphone tactile simplifié, contrôlable à la voix avec fonction loupe et lecture de documents.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+
+                <article class="phone-card" id="card-olga">
+                    <h3>Olga</h3>
+                    <ul>
+                        <li>Téléphone 100% vocal, un seul bouton.</li>
+                        <li>Parlez-lui pour appeler ou envoyer un message.</li>
+                        <li>Impossible de faire de fausse manipulation.</li>
+                    </ul>
+                    <button class="btn-speak" onclick="speakPhoneDetails('Olga', 'Téléphone totalement vocal avec un bouton unique. Vous lui parlez directement pour toutes les commandes.')">
+                        <i class="fa-solid fa-volume-high"></i> Écouter infos
+                    </button>
+                </article>
+            </div>
+        </section>
+
+        <!-- CATÉGORIE 3 : LECTEURS D'ÉCRAN -->
+        <section id="sec-classique" class="category-section" role="tabpanel" aria-labelledby="tab-classique" tabindex="-1">
+            <h2 style="color:var(--text-yellow); font-size:1.6rem; border-bottom:2px solid var(--accent-blue); padding-bottom:8px;">
+                Smartphones & Lecteurs d'Écran
+            </h2>
+
+            <div style="background-color:#161b22; border:2px solid var(--accent-blue); border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="color:var(--text-yellow); margin-top:0;"><i class="fa-brands fa-apple"></i> iPhone - VoiceOver</h3>
+                <p>VoiceOver décrit oralement ce qui apparaît à l'écran lorsque vous touchez la vitre.</p>
+                <button class="btn-speak" onclick="speakText('VoiceOver sur iPhone vous permet d\'utiliser un écran tactile sans le regarder grâce à des gestes simples et une synthèse vocale de haute qualité.')">
+                    <i class="fa-solid fa-volume-high"></i> Écouter VoiceOver
+                </button>
+            </div>
+
+            <div style="background-color:#161b22; border:2px solid var(--accent-green); border-radius:12px; padding:20px;">
+                <h3 style="color:var(--accent-green); margin-top:0;"><i class="fa-brands fa-android"></i> Android - TalkBack</h3>
+                <p>TalkBack énonce à haute voix les éléments survolés ou sélectionnés sur les Android.</p>
+                <button class="btn-speak" onclick="speakText('TalkBack est intégré gratuitement sur les téléphones Android pour vocaliser intégralement l\'utilisation de l\'écran tactile.')">
+                    <i class="fa-solid fa-volume-high"></i> Écouter TalkBack
+                </button>
+            </div>
+        </section>
+
+        <!-- BLOC CONTACT -->
+        <div class="contact-box" role="region" aria-label="Prendre rendez-vous">
+            <h2>Tester un téléphone en vrai ?</h2>
+            <p style="font-size:1.2rem;">Prenez rendez-vous au Comité pour une démonstration gratuite.</p>
+            <a href="tel:0299792979" class="phone-link" onfocus="speakText('Bouton d\'appel direct au Comité : 02 99 79 29 79')">
+                <i class="fa-solid fa-phone"></i> 02 99 79 29 79
+            </a>
+        </div>
+        
+        <!-- Espace en bas pour ne pas coller lors du scroll -->
+        <div style="height: 50px;"></div>
+
+    </main>
+</div>
+
+<!-- Bouton retour en haut -->
+<button id="back-to-top" onclick="scrollToTop()" aria-label="Retour en haut de la page" onfocus="speakText('Bouton retour en haut de la page')">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
 
 <script>
     let speechEnabled = true;
     let deferredPrompt = null;
+    let activeUtterance = null; // Pour garder une trace de l'annonce en cours
+    const mainContent = document.getElementById('main-content');
+    const backToTopBtn = document.getElementById('back-to-top');
 
-    // Synthèse vocale Web Speech API
     function speakText(text) {
         if (!speechEnabled || !('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel(); // Stoppe la parole précédente
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'fr-FR';
-        utterance.rate = 0.95; // Vitesse adaptée
-        window.speechSynthesis.speak(utterance);
+        
+        // Annuler toute lecture en cours pour éviter la superposition
+        window.speechSynthesis.cancel(); 
+        
+        activeUtterance = new SpeechSynthesisUtterance(text);
+        activeUtterance.lang = 'fr-FR';
+        activeUtterance.rate = 1.0; // Vitesse normale
+        window.speechSynthesis.speak(activeUtterance);
     }
 
     function toggleSpeech() {
@@ -535,14 +634,16 @@
     }
 
     function readFullPageSummary() {
-        speakText("Bienvenue sur l'application Vocal Téléphone Adapté. Choisissez parmi 3 catégories : les téléphones à clavier physique comme le MiniVision, les téléphones tactiles et vocaux comme VoxiOne ou Olga, ou les smartphones classiques avec lecteur d'écran VoiceOver ou TalkBack.");
+        speakText("Bienvenue sur l'application Vocal Téléphone Adapté. Choisissez parmi 3 catégories : les téléphones à clavier physique, les téléphones tactiles et vocaux, ou les smartphones classiques avec lecteur d'écran. Faites votre choix dans les onglets ci-dessous ou répondez à la question de l'assistant.");
     }
 
     function selectTab(tabId) {
         const tabs = ['clavier', 'tactile', 'classique'];
+        
         tabs.forEach(id => {
             const btn = document.getElementById('tab-' + id);
             const sec = document.getElementById('sec-' + id);
+            
             if (id === tabId) {
                 btn.classList.add('active');
                 btn.setAttribute('aria-selected', 'true');
@@ -553,6 +654,16 @@
                 sec.classList.remove('active');
             }
         });
+        
+        // Faire défiler la zone de contenu vers la section activée pour qu'elle soit bien visible
+        const activeSection = document.getElementById('sec-' + tabId);
+        // On scroll le main-content, pas le window car le body est en overflow:hidden
+        mainContent.scrollTo({
+            top: activeSection.offsetTop - document.querySelector('.nav-tabs-container').offsetHeight - 20,
+            behavior: 'smooth'
+        });
+        // Donner le focus pour la lecture d'écran
+        activeSection.focus();
     }
 
     function wizardChoice(choice) {
@@ -575,35 +686,79 @@
         }
     }
 
-    // Gestion de l'installation PWA
+    mainContent.addEventListener('scroll', () => {
+        if (mainContent.scrollTop > 300) {
+            backToTopBtn.style.display = 'flex';
+        } else {
+            backToTopBtn.style.display = 'none';
+        }
+    });
+
+    function scrollToTop() {
+        mainContent.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+        document.querySelector('h1').focus(); // Remettre le focus en haut
+    }
+
+    // Ecoute de l'événement d'installation PWA
     window.addEventListener('beforeinstallprompt', (e) => {
+        // Empêche l'affichage de l'invite automatique par défaut du navigateur
         e.preventDefault();
+        // Sauvegarde l'événement pour pouvoir l'utiliser plus tard
         deferredPrompt = e;
+        
+        // Affiche la bannière personnalisée
         const banner = document.getElementById('pwa-install-banner');
         banner.style.display = 'flex';
 
-        document.getElementById('pwa-install-btn').addEventListener('click', () => {
+        // Gestion du clic sur le bouton "Installer"
+        document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+            // Cache la bannière
             banner.style.display = 'none';
-            deferredPrompt.prompt();
+            // Affiche l'invite d'installation système
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                // Attend que l'utilisateur réponde à l'invite
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    console.log('L\'utilisateur a accepté l\'installation');
+                    speakText("Merci d'avoir installé l'application.");
+                } else {
+                    console.log('L\'utilisateur a refusé l\'installation');
+                }
+                // Réinitialise la variable
+                deferredPrompt = null;
+            }
         });
     });
 
-    // Enregistrement du Service Worker embarqué (Blob URL) pour fonctionnement Offline
+    // Indiquer quand l'appli a été installée avec succès
+    window.addEventListener('appinstalled', (evt) => {
+        console.log('Application installée');
+        document.getElementById('pwa-install-banner').style.display = 'none';
+    });
+
+    // Enregistrement du Service Worker pour le fonctionnement hors ligne
     if ('serviceWorker' in navigator) {
-        const swCode = `
-            self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-        `;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').then(registration => {
+                console.log('ServiceWorker enregistré avec succès: ', registration.scope);
+            }).catch(error => {
+                console.log('Échec de l\'enregistrement du ServiceWorker: ', error);
+            });
+        });
     }
 
-    // Annonce vocale initiale au chargement
     window.addEventListener('DOMContentLoaded', () => {
+        // Annonce vocale initiale avec un léger délai pour que le lecteur d'écran (ex: NVDA) ne coupe pas
         setTimeout(() => {
-            speakText("Application Vocal Téléphone Adapté chargée. Appuyez sur Tabulation pour naviguer vocalement.");
-        }, 1000);
+            // On ne parle pas automatiquement sans interaction utilisateur pour respecter les bonnes pratiques web,
+            // mais l'utilisateur est invité à interagir.
+            document.querySelector('h1').setAttribute('tabindex', '-1');
+            document.querySelector('h1').focus();
+        }, 500);
     });
 </script>
 
